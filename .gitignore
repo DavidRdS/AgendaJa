@@ -1,0 +1,14 @@
+node_modules/
+backend/node_modules/
+backend/.env
+backend/agendaja.db
+backend/logs/
+backend/prisma/migrations/
+backend/whatsapp-session/
+backend/.wwebjs_cache/
+*.db
+*.db-journal
+.DS_Store
+Thumbs.db
+.env
+.vscode/

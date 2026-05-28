@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("ADMIN")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Professional {
+  id           String        @id @default(cuid())
+  name         String
+  specialty    String
+  phone        String?
+  email        String?
+  active       Boolean       @default(true)
+  appointments Appointment[]
+  goals        MonthlyGoal[]
+  availabilities Availability[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Client {
+  id           String        @id @default(cuid())
+  name         String
+  phone        String        @unique
+  email        String?
+  whatsappId   String?
+  appointments Appointment[]
+  sessions     WhatsAppSession[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model ServiceType {
+  id           String        @id @default(cuid())
+  name         String
+  duration     Int
+  price        Float
+  description  String?
+  active       Boolean       @default(true)
+  appointments Appointment[]
+  createdAt    DateTime      @default(now())
+}
+
+model Appointment {
+  id             String      @id @default(cuid())
+  examNumber     Int         @unique
+  client         Client      @relation(fields: [clientId], references: [id])
+  clientId       String
+  professional   Professional @relation(fields: [professionalId], references: [id])
+  professionalId String
+  service        ServiceType @relation(fields: [serviceId], references: [id])
+  serviceId      String
+  date           DateTime
+  status         String      @default("SCHEDULED")
+  notes          String?
+  createdVia     String      @default("DASHBOARD")
+  payment        Payment?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+model Payment {
+  id            String      @id @default(cuid())
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+  appointmentId String      @unique
+  amount        Float
+  method        String
+  status        String      @default("PENDING")
+  paidAt        DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model Availability {
+  id             String       @id @default(cuid())
+  professional   Professional @relation(fields: [professionalId], references: [id])
+  professionalId String
+  date           DateTime
+  startTime      String
+  endTime        String
+  available      Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+}
+
+model MonthlyGoal {
+  id             String       @id @default(cuid())
+  professional   Professional @relation(fields: [professionalId], references: [id])
+  professionalId String
+  month          Int
+  year           Int
+  goalAmount     Float
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([professionalId, month, year])
+}
+
+model WhatsAppSession {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  state     String   @default("INITIAL")
+  data      String   @default("{}")
+  client    Client?  @relation(fields: [clientId], references: [id])
+  clientId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

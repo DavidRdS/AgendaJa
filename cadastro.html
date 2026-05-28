@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro - AgendaJá</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #0d0d0d;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container { width: 100%; max-width: 400px; padding: 20px; }
+    .logo { text-align: center; font-size: 28px; font-weight: bold; margin-bottom: 30px; }
+    .logo span { color: #00ff88; }
+    .box {
+      background: #1a1a1a;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 0 30px rgba(0, 255, 136, 0.15);
+    }
+    .box h2 { margin-bottom: 24px; font-size: 22px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; margin-bottom: 6px; color: #aaa; font-size: 13px; }
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 8px;
+      color: white;
+      font-size: 15px;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .field input:focus { border-color: #00ff88; }
+    .hint { font-size: 11px; color: #666; margin-top: 4px; }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: #00ff88;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 15px;
+      color: #000;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 8px;
+    }
+    .btn:hover { background: #00cc6e; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .msg {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      text-align: center;
+      display: none;
+    }
+    .msg.erro { background: rgba(255,77,77,0.15); color: #ff6b6b; border: 1px solid #ff4d4d33; display: block; }
+    .msg.sucesso { background: rgba(0,255,136,0.1); color: #00ff88; border: 1px solid #00ff8833; display: block; }
+    .links { text-align: center; margin-top: 20px; font-size: 14px; color: #888; }
+    .links a { color: #00ff88; text-decoration: none; }
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid #000; border-top-color: transparent;
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+      vertical-align: middle; margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">Agenda<span>Já</span></div>
+    <div class="box">
+      <h2>Criar conta</h2>
+      <div class="field">
+        <label>Nome completo</label>
+        <input type="text" id="nome" placeholder="Seu nome" autocomplete="name">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="seu@email.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label>Senha</label>
+        <input type="password" id="senha" placeholder="Mínimo 8 caracteres" autocomplete="new-password" onkeydown="if(event.key==='Enter') cadastrar()">
+        <div class="hint">Use letras, números e símbolos para maior segurança.</div>
+      </div>
+      <button class="btn" id="btnCadastro" onclick="cadastrar()">Criar conta</button>
+      <div id="msg" class="msg"></div>
+    </div>
+    <div class="links">
+      <p>Já tem conta? <a href="login.html">Fazer login</a></p>
+      <p style="margin-top:8px"><a href="index.html">← Voltar ao site</a></p>
+    </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script>
+    if (getToken()) window.location.href = 'agenda.html';
+
+    async function cadastrar() {
+      const nome = document.getElementById('nome').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const senha = document.getElementById('senha').value;
+      const msg = document.getElementById('msg');
+      const btn = document.getElementById('btnCadastro');
+
+      msg.className = 'msg';
+      msg.textContent = '';
+
+      if (!nome || !email || !senha) {
+        msg.textContent = 'Preencha todos os campos.';
+        msg.className = 'msg erro';
+        return;
+      }
+      if (senha.length < 8) {
+        msg.textContent = 'Senha deve ter no mínimo 8 caracteres.';
+        msg.className = 'msg erro';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Criando conta...';
+
+      try {
+        const data = await api.auth.register(nome, email, senha);
+        setAuth(data.token, data.user);
+        msg.textContent = 'Conta criada! Redirecionando...';
+        msg.className = 'msg sucesso';
+        setTimeout(() => window.location.href = 'agenda.html', 1200);
+      } catch (err) {
+        msg.textContent = err.message || 'Erro ao criar conta.';
+        msg.className = 'msg erro';
+        btn.disabled = false;
+        btn.textContent = 'Criar conta';
+      }
+    }
+  </script>
+</body>
+</html>
